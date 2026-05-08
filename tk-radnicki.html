@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TK Radnički Niš</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Bebas+Neue&family=Playfair+Display:wght@700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --lime: #AACC00;
+  --lime-dim: rgba(170,204,0,0.12);
+  --lime-glow: rgba(170,204,0,0.25);
+  --black: #000000;
+  --near-black: #080808;
+  --surface: #0f0f0f;
+  --surface2: #161616;
+  --line: rgba(255,255,255,0.07);
+  --line-strong: rgba(255,255,255,0.14);
+  --text-primary: #f5f5f7;
+  --text-secondary: rgba(245,245,247,0.56);
+  --text-tertiary: rgba(245,245,247,0.3);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body { background: var(--black); color: var(--text-primary); font-family: var(--font); font-weight: 300; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(170,204,0,0.3); border-radius: 2px; }
+
+/* NAV */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  transition: background 0.5s, backdrop-filter 0.5s;
+}
+#nav.frosted {
+  background: rgba(0,0,0,0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--line);
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav-brand img { width: 28px; height: 28px; object-fit: contain; border-radius: 50%; }
+.nav-brand-name { 
+  font-size: 14px; font-weight: 600; letter-spacing: 0.05em; color: var(--text-primary);
+  font-family: 'Space Grotesk', sans-serif;
+  text-transform: uppercase;
+}
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { font-size: 12px; font-weight: 300; color: var(--text-secondary); text-decoration: none; letter-spacing: 0.01em; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text-primary); }
+.nav-reserve {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.01em;
+  color: var(--black); background: var(--lime);
+  padding: 7px 18px; border-radius: 980px;
+  text-decoration: none; transition: opacity 0.2s, transform 0.15s;
+}
+.nav-reserve:hover { opacity: 0.88; transform: scale(1.02); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  position: relative; overflow: hidden;
+  padding: 0 2rem 6rem;
+}
+/* Three.js canvas container */
+.hero-3d-canvas {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+#tennis-canvas {
+  width: 100%; height: 100%;
+  display: block;
+}
+/* Dark vignette overlay */
+.hero-vignette {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 65% at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 70%, rgba(0,0,0,0.85) 100%),
+    linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0.6) 100%);
+}
+.hero > *:not(.hero-3d-canvas):not(.hero-vignette) { position: relative; z-index: 2; }
+.hero-eyebrow {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--lime);
+  margin-bottom: 1.5rem;
+  opacity: 0; animation: riseIn 1s 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+  text-shadow: 
+    0 0 15px rgba(170,204,0,0.8),
+    0 0 30px rgba(170,204,0,0.4);
+  filter: drop-shadow(0 0 10px rgba(170,204,0,0.5));
+}
+.hero-title {
+  font-size: clamp(52px, 9vw, 140px);
+  font-weight: 900; letter-spacing: -0.04em; line-height: 0.95;
+  color: var(--text-primary);
+  font-family: 'Playfair Display', serif;
+  opacity: 0; animation: riseIn 1.1s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+  text-shadow: 
+    0 0 30px rgba(170,204,0,0.6),
+    0 0 60px rgba(170,204,0,0.3),
+    0 2px 20px rgba(0,0,0,0.5);
+  filter: drop-shadow(0 0 20px rgba(170,204,0,0.4));
+}
+.hero-title em { 
+  font-style: normal; 
+  color: var(--lime);
+  text-shadow: 
+    0 0 40px rgba(170,204,0,1),
+    0 0 80px rgba(170,204,0,0.6),
+    0 0 120px rgba(170,204,0,0.4);
+  animation: titleEmPulse 2.5s ease-in-out infinite;
+}
+@keyframes titleEmPulse {
+  0%, 100% { 
+    text-shadow: 
+      0 0 40px rgba(170,204,0,1),
+      0 0 80px rgba(170,204,0,0.6),
+      0 0 120px rgba(170,204,0,0.4);
+  }
+  50% { 
+    text-shadow: 
+      0 0 50px rgba(170,204,0,1.2),
+      0 0 100px rgba(170,204,0,0.8),
+      0 0 150px rgba(170,204,0,0.6);
+    filter: brightness(1.2);
+  }
+}
+.hero-sub {
+  margin-top: 1.5rem;
+  font-size: clamp(16px, 2.2vw, 21px); font-weight: 200;
+  color: var(--text-secondary); line-height: 1.55;
+  max-width: 520px;
+  opacity: 0; animation: riseIn 1.1s 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-actions {
+  display: flex; gap: 14px; margin-top: 2.5rem;
+  align-items: center; justify-content: center;
+  opacity: 0; animation: riseIn 1s 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.btn-fill {
+  font-size: 14px; font-weight: 400; letter-spacing: 0.01em;
+  color: var(--black); background: var(--lime);
+  padding: 13px 28px; border-radius: 980px;
+  text-decoration: none; transition: opacity 0.2s, transform 0.15s;
+}
+.btn-fill:hover { opacity: 0.85; transform: scale(1.02); }
+.btn-ghost-link {
+  font-size: 14px; font-weight: 300; color: var(--lime);
+  text-decoration: none; transition: gap 0.2s;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn-ghost-link:hover { gap: 9px; }
+.hero-stats-row {
+  display: flex; gap: 0; margin-top: 4rem;
+  border: 0.5px solid var(--line); border-radius: 16px; overflow: hidden;
+  opacity: 0; animation: riseIn 1s 1.1s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hstat {
+  padding: 1.2rem 2.2rem; text-align: center;
+  border-right: 0.5px solid var(--line);
+  background: rgba(255,255,255,0.02);
+}
+.hstat:last-child { border-right: none; }
+.hstat-num { font-size: 28px; font-weight: 200; color: var(--lime); letter-spacing: -0.02em; }
+.hstat-label { font-size: 10px; font-weight: 300; color: var(--text-tertiary); letter-spacing: 0.08em; margin-top: 3px; text-transform: uppercase; }
+.hero-scroll {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: riseIn 1s 1.4s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-scroll span { font-size: 10px; font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary); }
+.scroll-line { width: 1px; height: 36px; background: linear-gradient(to bottom, rgba(170,204,0,0.8), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+@keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+/* SECTION */
+.section { padding: 9rem 2rem; max-width: 1100px; margin: 0 auto; }
+.divider { height: 0.5px; background: var(--line); }
+.label {
+  font-size: 11px; font-weight: 400; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--lime); margin-bottom: 1.2rem;
+  display: block;
+  text-shadow: 
+    0 0 12px rgba(170,204,0,0.7),
+    0 0 24px rgba(170,204,0,0.3);
+  filter: drop-shadow(0 0 8px rgba(170,204,0,0.4));
+}
+.heading {
+  font-size: clamp(36px, 6vw, 72px); font-weight: 700;
+  letter-spacing: -0.02em; line-height: 1.05;
+  color: var(--text-primary);
+  perspective: 1200px;
+  will-change: transform, opacity;
+  font-family: 'Space Grotesk', sans-serif;
+  text-shadow: 
+    0 0 20px rgba(170,204,0,0.5),
+    0 0 40px rgba(170,204,0,0.25),
+    0 2px 10px rgba(0,0,0,0.3);
+  filter: drop-shadow(0 0 15px rgba(170,204,0,0.3));
+}
+.heading em { 
+  font-style: normal; 
+  color: var(--lime);
+  text-shadow: 
+    0 0 30px rgba(170,204,0,0.8),
+    0 0 60px rgba(170,204,0,0.5),
+    0 0 90px rgba(170,204,0,0.3);
+  animation: emGlow 3s ease-in-out infinite;
+}
+@keyframes emGlow {
+  0%, 100% { 
+    text-shadow: 
+      0 0 30px rgba(170,204,0,0.8),
+      0 0 60px rgba(170,204,0,0.5),
+      0 0 90px rgba(170,204,0,0.3);
+  }
+  50% { 
+    text-shadow: 
+      0 0 40px rgba(170,204,0,1),
+      0 0 80px rgba(170,204,0,0.7),
+      0 0 120px rgba(170,204,0,0.5);
+  }
+}
+.reveal.in .heading {
+  animation: headingPop 1s cubic-bezier(0.34,1.56,0.64,1) 0.1s;
+}
+@keyframes headingPop {
+  0% { 
+    opacity: 0; 
+    transform: scale(0.8) translateY(40px);
+    filter: drop-shadow(0 0 0px rgba(170,204,0,0));
+  }
+  50% {
+    filter: drop-shadow(0 0 25px rgba(170,204,0,0.6));
+  }
+  100% { 
+    opacity: 1; 
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 0 15px rgba(170,204,0,0.3));
+  }
+}
+
+/* SPORTS */
+.sports-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 5rem; }
+.sport-panel {
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  border-radius: 20px; padding: 3rem;
+  position: relative; overflow: hidden;
+  transition: border-color 0.4s, transform 0.4s;
+}
+.sport-panel::after {
+  content: ''; position: absolute; inset: 0; border-radius: 20px;
+  background: radial-gradient(circle at 50% 0%, rgba(170,204,0,0.07) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.4s;
+}
+.sport-panel:hover { border-color: var(--line-strong); transform: translateY(-4px); }
+.sport-panel:hover::after { opacity: 1; }
+.sport-emoji { font-size: 36px; margin-bottom: 2rem; display: block; }
+.sport-title { 
+  font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); margin-bottom: 0.4rem;
+  font-family: 'Space Grotesk', sans-serif;
+  text-shadow: 
+    0 0 20px rgba(170,204,0,0.4),
+    0 0 40px rgba(170,204,0,0.2);
+}
+.sport-count { font-size: 11px; font-weight: 300; color: var(--lime); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.5rem; }
+.sport-body { font-size: 15px; font-weight: 300; color: var(--text-secondary); line-height: 1.7; margin-bottom: 2rem; }
+.sport-list { list-style: none; display: flex; flex-direction: column; gap: 0; }
+.sport-list li {
+  font-size: 13px; font-weight: 300; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 0.5px solid var(--line);
+}
+.sport-list li:last-child { border-bottom: none; }
+.sport-list li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--lime); flex-shrink: 0; }
+.sport-bg-num {
+  position: absolute; bottom: -1rem; right: 1.5rem;
+  font-size: 140px; font-weight: 200; line-height: 1;
+  color: rgba(170,204,0,0.04); pointer-events: none; letter-spacing: -0.04em;
+}
+
+/* MANIFESTO */
+.manifesto-wrap {
+  background: var(--surface);
+  border-top: 0.5px solid var(--line);
+  border-bottom: 0.5px solid var(--line);
+  padding: 9rem 2rem; text-align: center;
+}
+.manifesto-inner { max-width: 780px; margin: 0 auto; }
+.manifesto-quote {
+  font-size: clamp(26px, 4.5vw, 52px); font-weight: 700;
+  letter-spacing: -0.025em; line-height: 1.25;
+  color: var(--text-primary);
+  font-family: 'Playfair Display', serif;
+  text-shadow: 
+    0 0 25px rgba(170,204,0,0.3),
+    0 0 50px rgba(170,204,0,0.15);
+}
+.manifesto-quote em { 
+  font-style: normal; 
+  color: var(--lime);
+  text-shadow: 
+    0 0 30px rgba(170,204,0,0.8),
+    0 0 60px rgba(170,204,0,0.4);
+  animation: quotePulse 3s ease-in-out infinite;
+}
+@keyframes quotePulse {
+  0%, 100% { 
+    text-shadow: 
+      0 0 30px rgba(170,204,0,0.8),
+      0 0 60px rgba(170,204,0,0.4);
+  }
+  50% { 
+    text-shadow: 
+      0 0 40px rgba(170,204,0,1),
+      0 0 80px rgba(170,204,0,0.6);
+  }
+}
+.manifesto-attr { margin-top: 2rem; font-size: 11px; font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary); }
+
+/* ════════════════════════════════════════════════════════════════ */
+/* ENHANCED VISUAL EFFECTS & ANIMATIONS */
+/* ════════════════════════════════════════════════════════════════ */
+
+/* Animated background gradients */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Section glow effect */
+.section {
+  position: relative;
+}
+
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 80% at 50% 0%, rgba(170,204,0,0.08) 0%, transparent 80%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.16,1,0.3,1);
+}
+
+.section.visible::before {
+  opacity: 1;
+}
+
+/* Heading glow enhancement */
+.heading {
+  position: relative;
+  filter: drop-shadow(0 0 30px rgba(170,204,0,0.5));
+  transition: all 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.section.visible .heading {
+  filter: drop-shadow(0 0 50px rgba(170,204,0,0.7)) drop-shadow(0 0 100px rgba(170,204,0,0.3));
+}
+
+/* Em element pulsing glow */
+.heading em, .manifesto-quote em {
+  text-shadow: 
+    0 0 20px rgba(170,204,0,1),
+    0 0 40px rgba(170,204,0,0.8),
+    0 0 60px rgba(170,204,0,0.5),
+    0 0 100px rgba(170,204,0,0.2);
+  animation: emGlowIntense 3s ease-in-out infinite;
+}
+
+@keyframes emGlowIntense {
+  0%, 100% { 
+    text-shadow: 
+      0 0 20px rgba(170,204,0,1),
+      0 0 40px rgba(170,204,0,0.8),
+      0 0 60px rgba(170,204,0,0.5);
+    filter: brightness(1);
+  }
+  50% { 
+    text-shadow: 
+      0 0 30px rgba(170,204,0,1.2),
+      0 0 60px rgba(170,204,0,0.9),
+      0 0 100px rgba(170,204,0,0.6);
+    filter: brightness(1.3);
+  }
+}
+
+/* Card hover effects */
+.sport-panel, .price-card {
+  transition: all 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+  overflow: hidden;
+}
+
+.sport-panel::before, .price-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(170,204,0,0.1) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.6s;
+  z-index: 0;
+}
+
+.sport-panel:hover::before, .price-card:hover::before {
+  opacity: 1;
+}
+
+.sport-panel:hover, .price-card:hover {
+  transform: translateY(-12px) scale(1.02);
+  box-shadow: 
+    0 20px 60px rgba(170,204,0,0.25),
+    inset 0 0 60px rgba(170,204,0,0.1);
+}
+
+/* Button glow effects */
+.btn-fill, .btn-reserve-hero, .nav-reserve {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 
+    0 0 20px rgba(170,204,0,0.4),
+    0 8px 30px rgba(170,204,0,0.4);
+}
+
+.btn-fill::before, .btn-reserve-hero::before, .nav-reserve::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+
+.btn-fill:hover::before, .btn-reserve-hero:hover::before, .nav-reserve:hover::before {
+  transform: translateX(100%);
+}
+
+.btn-fill:hover, .btn-reserve-hero:hover, .nav-reserve:hover {
+  transform: translateY(-4px);
+  box-shadow: 
+    0 0 40px rgba(170,204,0,0.6),
+    0 12px 50px rgba(170,204,0,0.5);
+}
+
+/* Label animation */
+.label {
+  animation: labelPulse 4s ease-in-out infinite;
+  text-shadow: 
+    0 0 20px rgba(170,204,0,1),
+    0 0 40px rgba(170,204,0,0.6),
+    0 0 60px rgba(170,204,0,0.3);
+}
+
+@keyframes labelPulse {
+  0%, 100% { 
+    opacity: 1;
+    text-shadow: 
+      0 0 20px rgba(170,204,0,1),
+      0 0 40px rgba(170,204,0,0.6);
+  }
+  50% { 
+    opacity: 0.8;
+    text-shadow: 
+      0 0 10px rgba(170,204,0,0.8),
+      0 0 20px rgba(170,204,0,0.4);
+  }
+}
+
+/* Divider line animation */
+.divider {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  animation: dividerPulse 3s ease-in-out infinite;
+}
+
+@keyframes dividerPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+/* Section reveal animation enhancement */
+section {
+  animation: sectionReveal 1.2s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+@keyframes sectionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Parallax effect for hero */
+.hero {
+  position: relative;
+  z-index: 10;
+}
+
+/* Chip animation */
+.chip {
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.chip:hover {
+  transform: translateY(-6px) scale(1.1);
+  background: rgba(170,204,0,0.25);
+  border-color: rgba(170,204,0,0.6);
+  box-shadow: 0 12px 40px rgba(170,204,0,0.3);
+}
+
+/* Text reveal effect */
+.reveal-text {
+  overflow: hidden;
+}
+
+.reveal-text::first-line {
+  animation: textReveal 1s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes textReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Enhanced nav on scroll */
+#nav.frosted {
+  box-shadow: 0 10px 50px rgba(170,204,0,0.2);
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* Smooth transitions for all elements */
+* {
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+.about-logo-box {
+  aspect-ratio: 1; border-radius: 24px;
+  background: var(--surface); border: 0.5px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.about-logo-box::before {
+  content: ''; position: absolute; width: 100%; height: 100%; 
+  background: radial-gradient(circle at 50% 0%, rgba(170,204,0,0.08) 0%, transparent 70%);
+  top: 0; left: 0; z-index: 1;
+  pointer-events: none;
+}
+.about-logo-box img { 
+  width: 100%; height: 100%; 
+  object-fit: cover; 
+  position: relative; 
+  z-index: 0;
+}
+.about-year-chip {
+  position: absolute; bottom: 1.5rem; right: 1.5rem;
+  background: var(--lime); color: var(--black);
+  font-size: 12px; font-weight: 500; letter-spacing: 0.06em;
+  padding: 8px 16px; border-radius: 980px;
+}
+.about-text { 
+  font-size: 17px; font-weight: 300; color: var(--text-secondary); line-height: 1.75;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.about-text + .about-text { margin-top: 1rem; }
+.reveal.in .about-text:first-of-type { 
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.2s;
+}
+.reveal.in .about-text:last-of-type { 
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.4s;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.5rem; }
+.chip {
+  font-size: 11px; font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-secondary); border: 0.5px solid var(--line-strong);
+  padding: 6px 14px; border-radius: 980px;
+  transition: border-color 0.2s, color 0.2s, transform 0.3s;
+  opacity: 0;
+  transform: scale(0.8);
+}
+.reveal.in .chip {
+  opacity: 1;
+  transform: scale(1);
+}
+.chip:nth-child(1) { transition-delay: 0.5s; }
+.chip:nth-child(2) { transition-delay: 0.6s; }
+.chip:nth-child(3) { transition-delay: 0.7s; }
+.chip:nth-child(4) { transition-delay: 0.8s; }
+.chip:nth-child(5) { transition-delay: 0.9s; }
+.chip:hover { border-color: rgba(170,204,0,0.5); color: var(--lime); transform: scale(1.08); }
+
+/* BOOKING */
+.booking-wrap { max-width: 660px; margin: 0 auto; padding: 9rem 2rem; text-align: center; }
+
+/* Booking tabs */
+.booking-tabs {
+  display: flex; gap: 12px; margin: 2rem 0 3rem;
+  justify-content: center;
+  opacity: 0;
+  animation: riseIn 1s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.booking-tab {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 400; letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+}
+.booking-tab:hover {
+  border-color: rgba(170,204,0,0.3);
+  color: var(--text-primary);
+}
+.booking-tab.active {
+  background: var(--lime);
+  color: var(--black);
+  border-color: var(--lime);
+  box-shadow: 0 10px 30px rgba(170,204,0,0.4);
+  transform: scale(1.05);
+}
+.booking-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -6px; left: 50%;
+  width: 20px; height: 3px;
+  background: var(--lime);
+  border-radius: 3px;
+  transform: translateX(-50%);
+  animation: tabUnderline 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes tabUnderline {
+  0% { width: 0; opacity: 0; }
+  100% { width: 20px; opacity: 1; }
+}
+.tab-icon { font-size: 18px; }
+.tab-label { text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* Content switching */
+.booking-sport-content {
+  display: none;
+  animation: contentFadeIn 0.5s ease-out;
+}
+.booking-sport-content.active {
+  display: block;
+}
+@keyframes contentFadeIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.sport-info-box {
+  background: var(--surface);
+  border: 0.5px solid var(--line);
+  border-radius: 16px;
+  padding: 2.5rem;
+  text-align: center;
+  margin-top: 1.5rem;
+  transition: all 0.3s;
+}
+.sport-info-box:hover {
+  border-color: rgba(170,204,0,0.3);
+  box-shadow: 0 10px 30px rgba(170,204,0,0.15);
+}
+
+.booking-steps-list { margin-top: 2rem; position: relative; }
+
+/* Step connectors */
+.bstep-connector {
+  height: 40px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bstep-connector::before {
+  content: '';
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(to bottom, rgba(170,204,0,0.5), rgba(170,204,0,0.2));
+  animation: connectorFlow 3s ease-in-out infinite;
+}
+@keyframes connectorFlow {
+  0%, 100% { background: linear-gradient(to bottom, rgba(170,204,0,0.3), rgba(170,204,0,0.1)); }
+  50% { background: linear-gradient(to bottom, rgba(170,204,0,0.8), rgba(170,204,0,0.4)); }
+}
+
+.bstep {
+  display: flex; gap: 2rem; align-items: flex-start;
+  padding: 2rem 0; border-bottom: 0.5px solid var(--line);
+  text-align: left;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.7s, transform 0.7s;
+  position: relative;
+}
+.bstep:first-child { border-top: 0.5px solid var(--line); }
+.bstep.visible { opacity: 1; transform: translateY(0); }
+.bstep:hover { background: rgba(170,204,0,0.03); padding: 2rem; margin: 0 -2rem; border-radius: 12px; }
+
+.bstep-interactive {
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.bstep-interactive:hover {
+  transform: translateX(8px);
+}
+
+.bstep-visual {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bstep-icon {
+  font-size: 28px;
+  z-index: 2;
+  position: relative;
+  animation: iconBounce 2s ease-in-out infinite;
+}
+.bstep:nth-child(1) .bstep-icon { animation-delay: 0s; }
+.bstep:nth-child(3) .bstep-icon { animation-delay: 0.3s; }
+.bstep:nth-child(5) .bstep-icon { animation-delay: 0.6s; }
+@keyframes iconBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.1); }
+}
+
+.bstep-pulse {
+  position: absolute;
+  inset: -8px;
+  border: 2px solid rgba(170,204,0,0.6);
+  border-radius: 50%;
+  animation: pulseBorder 2s ease-out infinite;
+}
+@keyframes pulseBorder {
+  0% { 
+    border-color: rgba(170,204,0,0.8);
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% { 
+    border-color: rgba(170,204,0,0);
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.bstep-num { 
+  font-size: 13px; font-weight: 200; color: var(--lime); min-width: 28px; padding-top: 3px; letter-spacing: 0.04em;
+  text-shadow: 
+    0 0 12px rgba(170,204,0,0.6),
+    0 0 24px rgba(170,204,0,0.3);
+}
+.bstep-title { 
+  font-size: 18px; font-weight: 300; color: var(--text-primary); margin-bottom: 0.4rem;
+  text-shadow: 
+    0 0 15px rgba(170,204,0,0.3),
+    0 0 30px rgba(170,204,0,0.15);
+}
+.bstep-desc { font-size: 14px; font-weight: 300; color: var(--text-secondary); line-height: 1.7; }
+.booking-cta-wrap { margin-top: 3.5rem; }
+
+/* Reserve button */
+.btn-reserve-hero {
+  font-size: 15px; font-weight: 400; letter-spacing: 0.01em;
+  color: var(--black); background: var(--lime);
+  padding: 16px 42px; border-radius: 980px;
+  text-decoration: none; transition: all 0.3s;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: none; cursor: pointer;
+  position: relative; overflow: hidden;
+  box-shadow: 
+    0 10px 30px rgba(170,204,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.btn-reserve-hero:hover { 
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 
+    0 20px 50px rgba(170,204,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.6);
+}
+.btn-reserve-hero:active { 
+  transform: translateY(-1px) scale(0.98);
+}
+.btn-text {
+  position: relative;
+  z-index: 2;
+}
+.btn-arrow {
+  position: relative;
+  z-index: 2;
+  transition: transform 0.3s;
+}
+.btn-reserve-hero:hover .btn-arrow {
+  transform: translateX(4px);
+}
+.btn-shine {
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shine 2s infinite;
+}
+@keyframes shine {
+  0% { left: -100%; }
+  50% { left: 100%; }
+  100% { left: 100%; }
+}
+
+@keyframes buttonPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* PRICES */
+.prices-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 4rem; }
+.price-card {
+  border: 0.5px solid var(--line); border-radius: 20px;
+  padding: 2.5rem; background: var(--surface);
+  transition: border-color 0.4s, transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s;
+  position: relative; overflow: hidden;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.price-card.reveal { opacity: 1; transform: translateY(0); }
+.price-card:hover { border-color: var(--line-strong); transform: translateY(-8px); box-shadow: 0 20px 40px rgba(170,204,0,0.15); }
+.price-card.featured {
+  border-color: rgba(170,204,0,0.35);
+  background: linear-gradient(150deg, rgba(170,204,0,0.07) 0%, transparent 55%);
+}
+.price-card.featured:hover { border-color: rgba(170,204,0,0.6); transform: translateY(-8px) scale(1.02); box-shadow: 0 25px 50px rgba(170,204,0,0.25); }
+.price-type { font-size: 11px; font-weight: 300; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 2rem; }
+.price-number { font-size: 52px; font-weight: 200; letter-spacing: -0.03em; line-height: 1; color: var(--text-primary); }
+.price-card.featured .price-number { color: var(--lime); }
+.price-per { font-size: 11px; font-weight: 300; color: var(--text-tertiary); margin-top: 4px; letter-spacing: 0.06em; }
+.price-divider { height: 0.5px; background: var(--line); margin: 1.5rem 0; }
+.price-features { display: flex; flex-direction: column; gap: 10px; }
+.pf { font-size: 13px; font-weight: 300; color: var(--text-secondary); display: flex; align-items: center; gap: 9px; }
+.pf::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--lime); flex-shrink: 0; }
+.popular-badge {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--lime-dim); color: var(--lime);
+  padding: 4px 10px; border-radius: 980px;
+  border: 0.5px solid rgba(170,204,0,0.3);
+}
+
+/* CONTACT */
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-top: 4rem; align-items: start; }
+.contact-item { margin-bottom: 2.5rem; }
+.contact-item-label { font-size: 11px; font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lime); margin-bottom: 0.5rem; }
+.contact-item-value { font-size: 16px; font-weight: 300; color: var(--text-secondary); line-height: 1.6; }
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form input, .form textarea {
+  background: var(--surface2); border: 0.5px solid var(--line);
+  color: var(--text-primary); padding: 14px 18px;
+  border-radius: 12px; font-family: var(--font); font-size: 14px; font-weight: 300;
+  outline: none; transition: border-color 0.25s; resize: none; -webkit-appearance: none;
+}
+.form input:focus, .form textarea:focus { border-color: rgba(170,204,0,0.5); }
+.form input::placeholder, .form textarea::placeholder { color: var(--text-tertiary); }
+.form-submit {
+  margin-top: 4px; font-size: 14px; font-weight: 400;
+  color: var(--black); background: var(--lime);
+  padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+  transition: opacity 0.2s; font-family: var(--font);
+}
+.form-submit:hover { opacity: 0.85; }
+
+/* FOOTER */
+footer {
+  border-top: 0.5px solid var(--line);
+  padding: 2.5rem 2.5rem;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 1rem;
+}
+.footer-brand { display: flex; align-items: center; gap: 10px; }
+.footer-brand img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
+.footer-brand-name { font-size: 12px; font-weight: 300; color: var(--text-secondary); }
+.footer-copy { font-size: 11px; font-weight: 300; color: var(--text-tertiary); text-align: center; }
+.footer-social { display: flex; justify-content: flex-end; gap: 1.5rem; }
+.footer-social a { font-size: 12px; font-weight: 300; color: var(--text-tertiary); text-decoration: none; transition: color 0.2s; }
+.footer-social a:hover { color: var(--text-primary); }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1); }
+.reveal.in { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.2s; } .d3 { transition-delay: 0.3s; }
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .sports-wrap, .about-grid, .contact-grid, .prices-grid { grid-template-columns: 1fr; }
+  footer { grid-template-columns: 1fr; text-align: center; }
+  .footer-social { justify-content: center; }
+  .hero-stats-row { flex-direction: column; border-radius: 12px; }
+  .hstat { border-right: none; border-bottom: 0.5px solid var(--line); }
+  .hstat:last-child { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-brand">
+    <img src="/mnt/user-data/uploads/Fondo_de__Captura_2026-04-01_a_las_14_54__eliminado_08.png" alt="Logo" />
+    <span class="nav-brand-name">TK Radnički Niš</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#sports">Sportovi</a></li>
+    <li><a href="#about">O klubu</a></li>
+    <li><a href="#booking">Rezervacija</a></li>
+    <li><a href="#prices">Cene</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+  </ul>
+  <button onclick="window.open('https://tkradnikini1985.simplybook.me/v2/', '_blank')" style="border:none;cursor:pointer;" class="nav-reserve">Rezerviši piste</button>
+</nav>
+
+<section class="hero">
+  <div class="hero-3d-canvas">
+    <canvas id="tennis-canvas"></canvas>
+  </div>
+  <div class="hero-vignette"></div>
+  <p class="hero-eyebrow">Teniski &amp; Padel Klub · Niš, Srbija</p>
+  <h1 class="hero-title">Igraj na<br>višem <em>nivou.</em></h1>
+  <p class="hero-sub">Profesionalne piste, vrhunski treneri i zajednica koja pobeđuje. Dobrodošli u TK Radnički.</p>
+  <div class="hero-actions">
+    <a href="#booking" class="btn-fill">Rezerviši pistu</a>
+    <a href="#about" class="btn-ghost-link">Saznaj više →</a>
+  </div>
+  <div class="hero-stats-row">
+    <div class="hstat"><div class="hstat-num">8</div><div class="hstat-label">Tenis pista</div></div>
+    <div class="hstat"><div class="hstat-num">4</div><div class="hstat-label">Padel pista</div></div>
+    <div class="hstat"><div class="hstat-num">500+</div><div class="hstat-label">Članova</div></div>
+    <div class="hstat"><div class="hstat-num">30+</div><div class="hstat-label">Godina</div></div>
+  </div>
+  <div class="hero-scroll">
+    <span>Skroluj</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="sports">
+  <div class="section">
+    <div class="reveal">
+      <span class="label">Naši sportovi</span>
+      <h2 class="heading">Izaberi svoju<br><em>igru.</em></h2>
+    </div>
+    <div class="sports-wrap">
+      <div class="sport-panel reveal d1">
+        <span class="sport-emoji">🎾</span>
+        <div class="sport-title">Tenis</div>
+        <div class="sport-count">8 profesionalnih pista</div>
+        <p class="sport-body">Od zemljane podloge do tvrde — svaka pista je osmišljena da izvuče tvoje maksimalne performanse.</p>
+        <ul class="sport-list">
+          <li>Zemlja batida — 4 piste</li>
+          <li>Tvrda podloga — 2 piste</li>
+          <li>Veštačka trava — 2 piste</li>
+          <li>LED osvetljenje za noćnu igru</li>
+          <li>Sertifikovani ITF treneri</li>
+        </ul>
+        <div class="sport-bg-num">01</div>
+      </div>
+      <div class="sport-panel reveal d2">
+        <span class="sport-emoji">🎾</span>
+        <div class="sport-title">Padel</div>
+        <div class="sport-count">4 panoramske piste</div>
+        <p class="sport-body">Najbrže rastući sport u Evropi. Panoramske staklene piste sa savremenom infrastrukturom.</p>
+        <ul class="sport-list">
+          <li>Panoramski staklo — sve 4 piste</li>
+          <li>Klima sistem</li>
+          <li>Oprema za iznajmljivanje</li>
+          <li>Škola padela za početnike</li>
+          <li>Turniri svake sezone</li>
+        </ul>
+        <div class="sport-bg-num">02</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="manifesto-wrap">
+  <div class="manifesto-inner reveal">
+    <p class="manifesto-quote">"Sport nije samo igra.<br>To je disciplina, <em>karakter</em>,<br>i zajednica koja te čini boljim."</p>
+    <p class="manifesto-attr">— TK Radnički Niš, od 1985.</p>
+  </div>
+</div>
+
+<section id="about">
+  <div class="section">
+    <div class="about-grid">
+      <div class="about-logo-box reveal" style="background:linear-gradient(135deg, rgba(170,204,0,0.15) 0%, rgba(170,204,0,0.05) 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;">
+        <svg width="80" height="80" viewBox="0 0 100 100" style="opacity:0.5;">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#AACC00" stroke-width="2"/>
+          <path d="M 50 30 L 60 50 L 50 70 L 40 50 Z" fill="#AACC00" opacity="0.3"/>
+        </svg>
+        <span class="about-year-chip">Od 1985.</span>
+      </div>
+      <div class="reveal d1">
+        <span class="label">O klubu</span>
+        <h2 class="heading" style="margin-bottom:1.5rem">Tradicija<br><em>pobede.</em></h2>
+        <p class="about-text">Teniski klub Radnički Niš je više od mesta za sport — to je zajednica. Više od tri decenije negujemo ljubav prema tenisu i posvećeni smo razvoju igrača svih uzrasta.</p>
+        <p class="about-text" style="margin-top:1rem">Od mladih talenata koji prave prve korake, do iskusnih takmičara koji osvajaju titule — svako pronalazi svoje mesto na našim pistama.</p>
+        <div class="chips">
+          <span class="chip">Niš, Srbija</span>
+          <span class="chip">ITF sertifikat</span>
+          <span class="chip">Škola tenisa</span>
+          <span class="chip">Takmičarski tim</span>
+          <span class="chip">Rekreacija</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="booking">
+  <div class="booking-wrap">
+    <div class="reveal">
+      <span class="label">Online rezervacija</span>
+      <h2 class="heading" style="margin-bottom:1.5rem">Rezerviši za<br><em>tri koraka.</em></h2>
+      <p style="font-size:16px;font-weight:300;color:var(--text-secondary);margin-bottom:3rem">Brzo, jednostavno, bez čekanja na telefon.</p>
+    </div>
+
+    <!-- BOOKING STEPS - SAME FOR BOTH -->
+    <div class="booking-steps-list">
+      <div class="bstep bstep-interactive">
+        <div class="bstep-visual">
+          <div class="bstep-icon">🎾</div>
+          <div class="bstep-pulse"></div>
+        </div>
+        <div>
+          <span class="bstep-num">01</span>
+          <div class="bstep-title">Odaberi pistu</div>
+          <div class="bstep-desc">Izaberi između dostupnih pista za tenis ili padel.</div>
+        </div>
+      </div>
+      <div class="bstep-connector"></div>
+      <div class="bstep bstep-interactive">
+        <div class="bstep-visual">
+          <div class="bstep-icon">📅</div>
+          <div class="bstep-pulse"></div>
+        </div>
+        <div>
+          <span class="bstep-num">02</span>
+          <div class="bstep-title">Izaberi datum i vreme</div>
+          <div class="bstep-desc">Pregledaj slobodne termine za narednih 7 dana.</div>
+        </div>
+      </div>
+      <div class="bstep-connector"></div>
+      <div class="bstep bstep-interactive">
+        <div class="bstep-visual">
+          <div class="bstep-icon">✓</div>
+          <div class="bstep-pulse"></div>
+        </div>
+        <div>
+          <span class="bstep-num">03</span>
+          <div class="bstep-title">Potvrda na email</div>
+          <div class="bstep-desc">Odmah dobijaš potvrdu i vidimo se na pisti!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS FOR SPORT SELECTION -->
+    <div class="booking-tabs" style="margin-top: 4rem; margin-bottom: 2rem;">
+      <button class="booking-tab active" data-sport="tenis">
+        <span class="tab-icon">🎾</span>
+        <span class="tab-label">Tenis</span>
+      </button>
+      <button class="booking-tab" data-sport="padel">
+        <span class="tab-icon">🎾</span>
+        <span class="tab-label">Padel</span>
+      </button>
+    </div>
+
+    <!-- TENIS BOOKING CTA -->
+    <div class="booking-sport-content active" data-sport="tenis">
+      <div class="sport-info-box">
+        <h3 style="font-size:20px;font-weight:300;color:var(--text-primary);margin-bottom:1rem">Tenis</h3>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:1.5rem">8 profesionalnih pista · Zemlja batida, tvrda podloga, veštačka trava · Noćno osvetljenje · 700 RSD/sat</p>
+        <a href="#" class="btn-reserve-hero btn-tenis" data-link="">
+          <span class="btn-text">Rezerviši tenisku pistu</span>
+          <span class="btn-arrow">→</span>
+          <span class="btn-shine"></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- PADEL BOOKING CTA -->
+    <div class="booking-sport-content" data-sport="padel">
+      <div class="sport-info-box">
+        <h3 style="font-size:20px;font-weight:300;color:var(--text-primary);margin-bottom:1rem">Padel</h3>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:1.5rem">4 panoramske piste · Stakleni zidovi · Klimatizovano · Oprema uključena · 900 RSD/sat</p>
+        <button onclick="window.open('https://tkradnikini1985.simplybook.me/v2/', '_blank')" class="btn-reserve-hero btn-padel" style="border:none;cursor:pointer;">
+          <span class="btn-text">Rezerviši padel pistu</span>
+          <span class="btn-arrow">→</span>
+          <span class="btn-shine"></span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="prices">
+  <div class="section">
+    <div class="reveal">
+      <span class="label">Cene</span>
+      <h2 class="heading">Jasno<br><em>i pošteno.</em></h2>
+    </div>
+    <div class="prices-grid">
+      <div class="price-card reveal d1">
+        <div class="price-type">Tenis · po satu</div>
+        <div class="price-number">700</div>
+        <div class="price-per">RSD / sat</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="pf">Zemlja batida</div>
+          <div class="pf">Noćno osvetljenje +100 RSD</div>
+          <div class="pf">Besplatan parking</div>
+          <div class="pf">Svlačionice</div>
+        </div>
+      </div>
+      <div class="price-card featured reveal d2">
+        <span class="popular-badge">Popularno</span>
+        <div class="price-type">Padel · po satu</div>
+        <div class="price-number">900</div>
+        <div class="price-per">RSD / sat</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="pf">Panoramska pista</div>
+          <div class="pf">Oprema uključena</div>
+          <div class="pf">Klimatizovano</div>
+          <div class="pf">Svlačionice</div>
+        </div>
+      </div>
+      <div class="price-card reveal d3">
+        <div class="price-type">Članarina · mesečno</div>
+        <div class="price-number">3500</div>
+        <div class="price-per">RSD / mesec</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="pf">Neograničene rezervacije</div>
+          <div class="pf">10% popust na treninge</div>
+          <div class="pf">Prioritetni termini</div>
+          <div class="pf">Pristup svim pistama</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="contact">
+  <div class="section">
+    <div class="reveal">
+      <span class="label">Kontakt</span>
+      <h2 class="heading">Pronađi<br><em>nas.</em></h2>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal d1">
+        <div class="contact-item">
+          <div class="contact-item-label">Adresa</div>
+          <div class="contact-item-value">Bulevar Nemanjića bb<br>18000 Niš, Srbija</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-label">Telefon</div>
+          <div class="contact-item-value">+381 18 XXX XXX</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-label">Email</div>
+          <div class="contact-item-value">info@tkradnicki.rs</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-label">Radno vreme</div>
+          <div class="contact-item-value">Pon – Pet &nbsp;08:00 – 22:00<br>Sub – Ned &nbsp;08:00 – 20:00</div>
+        </div>
+      </div>
+      <div class="reveal d2">
+        <div class="form">
+          <input type="text" placeholder="Vaše ime" />
+          <input type="email" placeholder="Email adresa" />
+          <textarea rows="4" placeholder="Vaša poruka..."></textarea>
+          <button class="form-submit">Pošalji poruku</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">
+    <img src="/mnt/user-data/uploads/Fondo_de__Captura_2026-04-01_a_las_14_54__eliminado_08.png" alt="logo" />
+    <span class="footer-brand-name">TK Radnički Niš</span>
+  </div>
+  <p class="footer-copy">© 2026 Teniski Klub Radnički Niš</p>
+  <div class="footer-social">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+    <a href="#">YouTube</a>
+  </div>
+</footer>
+
+<script>
+// ═══ THREE.JS 3D TENNIS BALL - REALISTIC ═══
+let scene, camera, renderer, ball;
+let mouseX = 0, mouseY = 0;
+
+function createTennisCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  
+  // Fondo verde lima
+  ctx.fillStyle = '#AACC00';
+  ctx.fillRect(0, 0, 512, 512);
+  
+  // Textura de tela
+  for (let i = 0; i < 500; i++) {
+    ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.08})`;
+    ctx.fillRect(
+      Math.random() * 512,
+      Math.random() * 512,
+      Math.random() * 3,
+      Math.random() * 3
+    );
+  }
+  
+  // Costuras - las 2 curvas características de la pelota de tenis
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  
+  // Costura 1 - curva S
+  ctx.beginPath();
+  ctx.bezierCurveTo(150, 100, 200, 250, 150, 400);
+  ctx.stroke();
+  
+  // Costura 2 - curva S inversa
+  ctx.beginPath();
+  ctx.bezierCurveTo(362, 100, 312, 250, 362, 400);
+  ctx.stroke();
+  
+  // Puntos de costura detallados
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let y = 120; y < 400; y += 30) {
+    ctx.fillRect(150, y, 2, 2);
+    ctx.fillRect(360, y, 2, 2);
+  }
+  
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  return texture;
+}
+
+function initTennisBallHero() {
+  const canvas = document.getElementById('tennis-canvas');
+  if (!canvas) return;
+  
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.Fog(0x000000, 20, 35);
+  
+  const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 6);
+  
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  
+  // TENNIS BALL
+  const ballGeom = new THREE.SphereGeometry(2, 128, 128);
+  const ballTexture = createTennisTexture();
+  
+  const ballMat = new THREE.MeshStandardMaterial({
+    map: ballTexture,
+    metalness: 0.2,
+    roughness: 0.4,
+    normalScale: new THREE.Vector2(0.8, 0.8)
+  });
+  
+  const ball = new THREE.Mesh(ballGeom, ballMat);
+  ball.castShadow = true;
+  ball.receiveShadow = true;
+  scene.add(ball);
+  
+  // LIGHTING
+  const keyLight = new THREE.DirectionalLight(0xAACC00, 2.5);
+  keyLight.position.set(-6, 8, 4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 2048;
+  keyLight.shadow.mapSize.height = 2048;
+  scene.add(keyLight);
+  
+  const fillLight = new THREE.PointLight(0xFF6699, 1.5);
+  fillLight.position.set(8, 4, 2);
+  scene.add(fillLight);
+  
+  const rimLight = new THREE.SpotLight(0x00CCFF, 2);
+  rimLight.position.set(0, -2, -8);
+  rimLight.angle = Math.PI / 3;
+  rimLight.penumbra = 0.8;
+  scene.add(rimLight);
+  
+  const ambient = new THREE.AmbientLight(0x1a2a3a, 0.7);
+  scene.add(ambient);
+  
+  // PARTICLES
+  const partGeom = new THREE.BufferGeometry();
+  const partCount = 250;
+  const partPos = new Float32Array(partCount * 3);
+  
+  for (let i = 0; i < partCount; i++) {
+    partPos[i * 3] = (Math.random() - 0.5) * 20;
+    partPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+    partPos[i * 3 + 2] = (Math.random() - 0.5) * 15;
+  }
+  
+  partGeom.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+  const partMat = new THREE.PointsMaterial({
+    color: 0xAACC00,
+    size: 0.05,
+    transparent: true,
+    opacity: 0.6,
+    sizeAttenuation: true,
+    blending: THREE.AdditiveBlending
+  });
+  
+  const particles = new THREE.Points(partGeom, partMat);
+  scene.add(particles);
+  
+  // INTERACTION
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+  });
+  
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  
+  // ANIMATION LOOP
+  let time = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    time += 0.016;
+    
+    ball.rotation.y += (mouseX * 0.3 - ball.rotation.y) * 0.1;
+    ball.rotation.x += (mouseY * 0.2 - ball.rotation.x) * 0.1;
+    ball.rotation.z += 0.001;
+    
+    ball.position.y = Math.sin(time * 0.5) * 0.4;
+    
+    particles.rotation.y += 0.0001;
+    particles.rotation.x += 0.00005;
+    const posAttr = partGeom.attributes.position;
+    for (let i = 0; i < partCount; i++) {
+      const y = posAttr.getY(i);
+      posAttr.setY(i, y + Math.sin(time * 0.3 + i) * 0.008);
+    }
+    posAttr.needsUpdate = true;
+    
+    renderer.render(scene, camera);
+  }
+  
+  animate();
+}
+
+function createTennisTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 2048;
+  const ctx = canvas.getContext('2d');
+  
+  // Base neon green
+  ctx.fillStyle = '#E8FF00';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Fuzzy texture - lint/fuzz effect
+  for (let i = 0; i < 8000; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.12})`;
+    ctx.fillRect(
+      Math.random() * canvas.width,
+      Math.random() * canvas.height,
+      Math.random() * 6 + 0.5,
+      Math.random() * 6 + 0.5
+    );
+  }
+  
+  // Darker areas for depth
+  for (let i = 0; i < 3000; i++) {
+    ctx.fillStyle = `rgba(100,100,0,${Math.random() * 0.08})`;
+    ctx.fillRect(
+      Math.random() * canvas.width,
+      Math.random() * canvas.height,
+      Math.random() * 8 + 1,
+      Math.random() * 8 + 1
+    );
+  }
+  
+  // ═══ CURVED SEAMS (S-shaped) ═══
+  ctx.strokeStyle = 'rgba(80,80,60,0.5)';
+  ctx.lineWidth = 55;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  
+  // Main seam curve 1 (left S)
+  ctx.beginPath();
+  ctx.bezierCurveTo(200, 100, 300, 400, 200, 1950);
+  ctx.stroke();
+  
+  // Main seam curve 2 (right S - mirror)
+  ctx.beginPath();
+  ctx.bezierCurveTo(1848, 100, 1748, 400, 1848, 1950);
+  ctx.stroke();
+  
+  // Secondary seams (subtle curves)
+  ctx.strokeStyle = 'rgba(100,100,80,0.25)';
+  ctx.lineWidth = 25;
+  
+  ctx.beginPath();
+  ctx.bezierCurveTo(150, 300, 400, 600, 150, 900);
+  ctx.stroke();
+  
+  ctx.beginPath();
+  ctx.bezierCurveTo(1898, 300, 1648, 600, 1898, 900);
+  ctx.stroke();
+  
+  // ═══ STITCH DETAILS ═══
+  ctx.fillStyle = 'rgba(120,100,80,0.4)';
+  const stitchSpacing = 60;
+  
+  // Left seam stitches
+  for (let y = 150; y < 1950; y += stitchSpacing) {
+    // Individual stitch marks
+    ctx.fillRect(180, y, 6, 3);
+    ctx.fillRect(220, y, 6, 3);
+    
+    // Slight offset for realism
+    if (y % (stitchSpacing * 2) === 0) {
+      ctx.fillRect(195, y + 20, 4, 2);
+    }
+  }
+  
+  // Right seam stitches
+  for (let y = 150; y < 1950; y += stitchSpacing) {
+    ctx.fillRect(1820, y, 6, 3);
+    ctx.fillRect(1860, y, 6, 3);
+    
+    if (y % (stitchSpacing * 2) === 0) {
+      ctx.fillRect(1835, y + 20, 4, 2);
+    }
+  }
+  
+  // Shadow along seams
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+  ctx.lineWidth = 30;
+  
+  ctx.beginPath();
+  ctx.bezierCurveTo(150, 100, 280, 400, 150, 1950);
+  ctx.stroke();
+  
+  ctx.beginPath();
+  ctx.bezierCurveTo(1898, 100, 1770, 400, 1898, 1950);
+  ctx.stroke();
+  
+  // Highlight opposite seams (subtle)
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.lineWidth = 15;
+  
+  ctx.beginPath();
+  ctx.bezierCurveTo(250, 100, 380, 400, 250, 1950);
+  ctx.stroke();
+  
+  ctx.beginPath();
+  ctx.bezierCurveTo(1798, 100, 1668, 400, 1798, 1950);
+  ctx.stroke();
+  
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  return texture;
+}
+
+function initScrollAnimations() {
+  const sections = document.querySelectorAll('section:not(.hero)');
+  
+  // Intersection Observer para revelar secciones
+  const scrollObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        entry.target.style.filter = 'blur(0)';
+      }
+    });
+  }, {
+    threshold: 0.15,
+    rootMargin: '0px 0px -100px 0px'
+  });
+  
+  sections.forEach(section => {
+    section.style.opacity = '0';
+    section.style.transform = 'translateY(80px)';
+    section.style.filter = 'blur(10px)';
+    scrollObserver.observe(section);
+  });
+  
+  // Parallax effect on scroll
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    
+    sections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      const distance = rect.top - window.innerHeight / 2;
+      const parallax = distance * 0.05;
+      
+      if (section.classList.contains('visible')) {
+        section.style.transform = `translateY(${parallax}px)`;
+      }
+    });
+  });
+  
+  // Enhanced nav effects
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      nav.classList.add('frosted');
+    } else {
+      nav.classList.remove('frosted');
+    }
+  });
+}
+
+// Initialize
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initTennisBallHero();
+    initScrollAnimations();
+  });
+} else {
+  initTennisBallHero();
+  initScrollAnimations();
+}
+
+// ═══ NAV & SCROLL EFFECTS ═══
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => { nav.classList.toggle('frosted', window.scrollY > 30); });
+
+// Reveal elements on scroll
+const revEls = document.querySelectorAll('.reveal');
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
+}, { threshold: 0.08 });
+revEls.forEach(el => ro.observe(el));
+
+// Price cards reveal with stagger
+const priceCards = document.querySelectorAll('.price-card');
+const po = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('reveal'), i * 120);
+      po.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+priceCards.forEach(el => po.observe(el));
+
+// Booking steps reveal with stagger - only non-connector steps
+const bsteps = document.querySelectorAll('.bstep');
+const bo = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const allSteps = document.querySelectorAll('.bstep');
+      let index = 0;
+      for (let i = 0; i < allSteps.length; i++) {
+        if (allSteps[i] === e.target) break;
+        index++;
+      }
+      setTimeout(() => e.target.classList.add('visible'), index * 200);
+      bo.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+bsteps.forEach(el => bo.observe(el));
+
+// Booking tabs switcher
+const bookingTabs = document.querySelectorAll('.booking-tab');
+const bookingContents = document.querySelectorAll('.booking-sport-content');
+
+bookingTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const sport = tab.dataset.sport;
+    
+    // Remove active from all tabs and contents
+    bookingTabs.forEach(t => t.classList.remove('active'));
+    bookingContents.forEach(c => c.classList.remove('active'));
+    
+    // Add active to selected tab and content
+    tab.classList.add('active');
+    document.querySelector(`.booking-sport-content[data-sport="${sport}"]`).classList.add('active');
+  });
+});
+
+// Reserve buttons - Open direct SimplyBook links
+const reserveBtns = document.querySelectorAll('.btn-reserve-hero');
+reserveBtns.forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    
+    // Get the sport type from parent or data attribute
+    const isTenis = btn.classList.contains('btn-tenis');
+    
+    // Replace with tu URL de SimplyBook
+    // Aquí irán los links que me des de SimplyBook para cada deporte
+    let reservaUrl = '';
+    
+    if (isTenis) {
+      reservaUrl = 'AQUI_VA_TU_LINK_SIMPLYBOOK_TENIS';
+    } else {
+      reservaUrl = 'AQUI_VA_TU_LINK_SIMPLYBOOK_PADEL';
+    }
+    
+    if (reservaUrl.startsWith('http')) {
+      window.open(reservaUrl, '_blank');
+    } else {
+      alert('⚠️ Link de reservas no configurado aún. Proporciona los URLs de SimplyBook.');
+    }
+  });
+});
+
+// Initialize first tab as active
+if (bookingTabs.length > 0) {
+  bookingTabs[0].classList.add('active');
+  bookingContents[0].classList.add('active');
+}
+</script>
+
+
+</body>
+</html>
